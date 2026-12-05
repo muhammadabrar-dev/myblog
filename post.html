@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wandering Mind — Reading</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:#fbfaf8; color:#0a0a0a; line-height:1.8; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:720px; margin:0 auto; padding:0 32px; }
+  header { border-bottom:1px solid #e8e5e0; padding:20px 0; margin-bottom:48px; }
+  .logo { font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; text-decoration:none; color:#0a0a0a; }
+  .back { font-size:14px; color:#666; text-decoration:none; display:block; margin-bottom:24px; }
+  .back:hover { color:#0a0a0a; }
+  .meta { font-size:13px; color:#999; margin-bottom:16px; display:flex; gap:10px; align-items:center; }
+  h1 { font-family:'Source Serif 4',serif; font-size:clamp(36px,5vw,52px); font-weight:600; line-height:1.15; letter-spacing:-0.02em; margin-bottom:24px; color:#0a0a0a; }
+  .content { font-size:18px; color:#333; }
+  .content p { margin-bottom:24px; }
+  .content h2 { font-family:'Source Serif 4',serif; font-size:28px; margin:40px 0 16px; }
+  .content h3 { font-family:'Source Serif 4',serif; font-size:22px; margin:32px 0 12px; }
+  footer { border-top:1px solid #e8e5e0; padding:32px 0; font-size:14px; color:#999; margin-top:80px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" class="logo">Wandering Mind</a></div></header>
+
+<div class="wrap" id="post-container">
+  <p style="color:#999;">Loading post...</p>
+</div>
+
+<footer><div class="wrap">© 2026 Wandering Mind · Free to read</div></footer>
+
+<script>
+  async function loadPost() {
+    const container = document.getElementById('post-container');
+    
+    // Get the post filename from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const postFile = urlParams.get('post');
+
+    if (!postFile) {
+      container.innerHTML = '<p>Post not found.</p>';
+      return;
+    }
+
+    try {
+      // Fetch the markdown file from GitHub
+      const res = await fetch(`https://raw.githubusercontent.com/muhammadabrar-dev/myblog/main/posts/${postFile}`);
+      if (!res.ok) throw new Error('Post not found');
+      const text = await res.text();
+
+      // Split frontmatter and body
+      const parts = text.split('---');
+      const frontmatter = parts[1] || '';
+      const bodyText = parts.slice(2).join('---').trim();
+
+      // Extract title and date
+      const titleMatch = frontmatter.match(/title:\s*["']?(.*?)["']?\n/);
+      const dateMatch = frontmatter.match(/date:\s*(.*)/);
+      
+      const title = titleMatch ? titleMatch[1] : 'Untitled';
+      const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
+
+      // Convert simple markdown to HTML
+      let htmlBody = bodyText
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
+        .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+        .replace(/\*(.*)\*/gim, '<em>$1</em>')
+        .replace(/\n\n/g, '</p><p>'); // Paragraphs
+
+      // Render the post
+      container.innerHTML = `
+        <a href="/" class="back">← Back to home</a>
+        <div class="meta"><time>${date}</time></div>
+        <h1>${title}</h1>
+        <div class="content"><p>${htmlBody}</p></div>
+      `;
+      document.title = `${title} — Wandering Mind`;
+    } catch (e) {
+      container.innerHTML = '<p>Could not load the post. It may have been deleted or GitHub is still building. Refresh in 1 minute.</p>';
+    }
+  }
+  loadPost();
+</script>
+</body>
+</html>
