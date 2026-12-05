@@ -6,7 +6,7 @@ content:
   - name: posts
     label: Blog Posts
     path: posts
-    type: file
+    type: collection
     fields:
       - name: title
         label: Title
