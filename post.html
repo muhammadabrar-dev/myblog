@@ -11,7 +11,7 @@
   .wrap { max-width:720px; margin:0 auto; padding:0 32px; }
   header { border-bottom:1px solid #e8e5e0; padding:20px 0; margin-bottom:48px; }
   .logo { font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; text-decoration:none; color:#0a0a0a; }
-  .back { font-size:14px; color:#666; text-decoration:none; display:block; margin-bottom:24px; }
+  .back { font-size:14px; color:#666; text-decoration:none; display:inline-block; margin-bottom:24px; }
   .back:hover { color:#0a0a0a; }
   .meta { font-size:13px; color:#999; margin-bottom:16px; display:flex; gap:10px; align-items:center; }
   h1 { font-family:'Source Serif 4',serif; font-size:clamp(36px,5vw,52px); font-weight:600; line-height:1.15; letter-spacing:-0.02em; margin-bottom:24px; color:#0a0a0a; }
@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="./" class="logo">Wandering Mind</a></div></header>
+<header><div class="wrap"><a href="./" class="logo" id="logo-link">Wandering Mind</a></div></header>
 
 <div class="wrap" id="post-container">
   <p style="color:#999;">Loading post...</p>
@@ -32,10 +32,19 @@
 <footer><div class="wrap">© 2026 Wandering Mind · Free to read</div></footer>
 
 <script>
+  // This smart function figures out if you are on GitHub or Cloudflare
+  function getBasePath() {
+    if (window.location.hostname.includes('github.io')) {
+      return '/myblog/'; // If on GitHub, go to the myblog folder
+    }
+    return '/'; // If on Cloudflare, go to the root
+  }
+
+  // Set the home links dynamically
+  document.getElementById('logo-link').href = getBasePath();
+  
   async function loadPost() {
     const container = document.getElementById('post-container');
-    
-    // Get the post filename from the URL
     const urlParams = new URLSearchParams(window.location.search);
     const postFile = urlParams.get('post');
 
@@ -45,7 +54,7 @@
     }
 
     try {
-      // Fetch the markdown file from GitHub
+      // Fetch the markdown file from GitHub (works on both domains)
       const res = await fetch(`https://raw.githubusercontent.com/muhammadabrar-dev/myblog/main/posts/${postFile}`);
       if (!res.ok) throw new Error('Post not found');
       const text = await res.text();
@@ -70,11 +79,11 @@
         .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
         .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
         .replace(/\*(.*)\*/gim, '<em>$1</em>')
-        .replace(/\n\n/g, '</p><p>'); // Paragraphs
+        .replace(/\n\n/g, '</p><p>'); 
 
-      // Render the post
+      // Render the post and insert the dynamic back link
       container.innerHTML = `
-        <a href="./" class="back">← Back to home</a>
+        <a href="${getBasePath()}" class="back">← Back to home</a>
         <div class="meta"><time>${date}</time></div>
         <h1>${title}</h1>
         <div class="content"><p>${htmlBody}</p></div>
