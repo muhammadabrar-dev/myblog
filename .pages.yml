@@ -1,0 +1,25 @@
+media:
+  input: images
+  output: /images
+
+content:
+  - name: posts
+    label: Blog Posts
+    path: posts
+    type: file
+    fields:
+      - name: title
+        label: Title
+        type: string
+      - name: date
+        label: Date
+        type: date
+      - name: author
+        label: Author
+        type: string
+      - name: excerpt
+        label: Excerpt
+        type: text
+      - name: body
+        label: Body
+        type: rich-text
