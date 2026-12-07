@@ -85,15 +85,28 @@
           const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
           const excerpt = excerptMatch ? excerptMatch[1] : '';
 
+          // Fetch the view count for this specific post
+          let views = 0;
+          try {
+            const viewRes = await fetch(`https://api.countapi.xyz/get/muhammadabrar-dev/myblog/${file.name}`);
+            const viewData = await viewRes.json();
+            views = viewData.value || 0;
+          } catch (err) {
+            console.log("Could not load views for", file.name);
+          }
+
           // Create the HTML for the card
           const card = document.createElement('a');
-          card.href = `post.html?post=${file.name}`; // Links to the reader page
+          card.href = `post.html?post=${file.name}`; 
           card.className = 'card';
           card.innerHTML = `
             <div class="meta"><time>${date}</time></div>
             <h3>${title}</h3>
             <p>${excerpt}</p>
-            <span style="font-size:13px;color:#999;font-weight:600;">Read more →</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+              <span style="font-size:13px;color:#999;font-weight:600;">Read more →</span>
+              <span style="font-size:13px;color:#999;">👁 ${views} views</span>
+            </div>
           `;
           grid.appendChild(card);
         }
