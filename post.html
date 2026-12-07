@@ -56,6 +56,8 @@
     try {
       // Fetch the markdown file from GitHub (works on both domains)
       const res = await fetch(`https://raw.githubusercontent.com/muhammadabrar-dev/myblog/main/posts/${postFile}`);
+     // Count the view!
+      fetch(`https://api.countapi.xyz/hit/muhammadabrar-dev/myblog/${postFile}`).catch(()=>{});
       if (!res.ok) throw new Error('Post not found');
       const text = await res.text();
 
