@@ -60,58 +60,66 @@
 <footer><div class="wrap"><span>© 2026 Wandering Mind</span><span>Made with care</span></div></footer>
 
 <script>
-  // This script automatically reads the posts folder and creates the cards
   async function loadPosts() {
     const grid = document.getElementById('post-grid');
+    
     try {
-      // Fetch the list of files in the posts folder using GitHub API
+      // 1. Fetch the list of files from GitHub
       const res = await fetch('https://api.github.com/repos/muhammadabrar-dev/myblog/contents/posts');
       const files = await res.json();
       
       grid.innerHTML = ''; // Clear the loading text
 
-      for (const file of files) {
-        if (file.name.endsWith('.md')) {
-          // Get the content of each markdown file
-          const postRes = await fetch(file.download_url);
-          const text = await postRes.text();
-          
-          // Extract the frontmatter (title, date, etc.)
-          const titleMatch = text.match(/title:\s*"(.*?)"/) || text.match(/title:\s*(.*)/);
-          const dateMatch = text.match(/date:\s*(.*)/);
-          const excerptMatch = text.match(/excerpt:\s*"(.*?)"/) || text.match(/excerpt:\s*(.*)/);
-          
-          const title = titleMatch ? titleMatch[1] : 'Untitled';
-          const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
-          const excerpt = excerptMatch ? excerptMatch[1] : '';
+      // Filter only markdown files
+      const mdFiles = files.filter(f => f.name.endsWith('.md'));
 
-          // Fetch the view count for this specific post
-          let views = 0;
-          try {
-            const viewRes = await fetch(`https://api.countapi.xyz/get/muhammadabrar-dev/myblog/${file.name}`);
-            const viewData = await viewRes.json();
-            views = viewData.value || 0;
-          } catch (err) {
-            console.log("Could not load views for", file.name);
-          }
+      // 2. Load all posts and view counts at the same time (Super Fast!)
+      const postPromises = mdFiles.map(async (file) => {
+        // Fetch the post content
+        const postRes = await fetch(file.download_url);
+        const text = await postRes.text();
+        
+        // Extract data
+        const titleMatch = text.match(/title:\s*"(.*?)"/) || text.match(/title:\s*(.*)/);
+        const dateMatch = text.match(/date:\s*(.*)/);
+        const excerptMatch = text.match(/excerpt:\s*"(.*?)"/) || text.match(/excerpt:\s*(.*)/);
+        
+        const title = titleMatch ? titleMatch[1] : 'Untitled';
+        const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
+        const excerpt = excerptMatch ? excerptMatch[1] : '';
 
-          // Create the HTML for the card
-          const card = document.createElement('a');
-          card.href = `post.html?post=${file.name}`; 
-          card.className = 'card';
-          card.innerHTML = `
-            <div class="meta"><time>${date}</time></div>
-            <h3>${title}</h3>
-            <p>${excerpt}</p>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-              <span style="font-size:13px;color:#999;font-weight:600;">Read more →</span>
-              <span style="font-size:13px;color:#999;">👁 ${views} views</span>
-            </div>
-          `;
-          grid.appendChild(card);
-        }
-      }
+        // Create the card immediately
+        const card = document.createElement('a');
+        card.href = `post.html?post=${file.name}`;
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="meta"><time>${date}</time></div>
+          <h3>${title}</h3>
+          <p>${excerpt}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <span style="font-size:13px;color:#999;font-weight:600;">Read more →</span>
+            <span id="views-${file.name}" style="font-size:13px;color:#999;">👁 ... views</span>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        // Fetch view count in the background (doesn't block the cards from showing)
+        fetch(`https://api.countapi.xyz/get/muhammadabrar-dev/myblog/${file.name}`)
+          .then(r => r.json())
+          .then(data => {
+            const viewSpan = document.getElementById(`views-${file.name}`);
+            if (viewSpan) viewSpan.textContent = `👁 ${data.value || 0} views`;
+          })
+          .catch(() => {
+            const viewSpan = document.getElementById(`views-${file.name}`);
+            if (viewSpan) viewSpan.textContent = `👁 0 views`;
+          });
+      });
+
+      await Promise.all(postPromises);
+
     } catch (e) {
+      console.error(e);
       grid.innerHTML = '<p style="color:#999;">Could not load posts. Make sure your repository is public.</p>';
     }
   }
