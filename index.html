@@ -34,6 +34,25 @@
   .meta { font-size:13px; color:#999; margin-bottom:12px; display:flex; gap:10px; align-items:center; }
   footer { border-top:1px solid #e8e5e0; padding:32px 0; font-size:14px; color:#999; }
   footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+   /* Dark Mode Variables */
+  @media (prefers-color-scheme: dark) {
+    body { background: #121212; color: #e0e0e0; }
+    header { background: rgba(18, 18, 18, 0.85); border-bottom: 1px solid #333; }
+    .logo, h1, h2, h3 { color: #ffffff; }
+    nav a { color: #a0a0a0; }
+    nav a:hover { color: #ffffff; }
+    .pill { background: #1e1e1e; border-color: #333; color: #a0a0a0; }
+    .pill b { color: #ffffff; }
+    .lede, .card p, .about p { color: #a0a0a0; }
+    .btn-ghost { background: #1e1e1e; border-color: #333; color: #ffffff; }
+    .btn-ghost:hover { background: #2a2a2a; }
+    .featured, .card, .author-card { background: #1e1e1e; border-color: #333; }
+    .featured:hover, .card:hover { border-color: #555; }
+    .meta, .views { color: #888; }
+    .author-card p { color: #a0a0a0; }
+    footer { border-top-color: #333; color: #888; }
+    .avatar { background: #ffffff; color: #121212; }
+  }
 </style>
 </head>
 <body>
