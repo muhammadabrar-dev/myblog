@@ -18,7 +18,7 @@
   nav a { margin-left:28px; font-size:14px; color:#666; text-decoration:none; font-weight:500; transition: color 0.2s; }
   nav a:hover { color:#0a0a0a; }
 
-  /* Hero Section with 3D Globe */
+  /* Hero Section */
   .hero { padding:120px 0 100px; position:relative; overflow:hidden; min-height: 600px; display: flex; align-items: center; }
   .hero-content { position: relative; z-index: 2; max-width: 600px; text-align: left; }
   .date-display { font-size:13px; color:#999; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; }
@@ -33,28 +33,42 @@
   .btn-ghost { border:1px solid #e8e5e0; background:#fff; color:#0a0a0a; margin-left:10px; }
   .btn-ghost:hover { background:#f5f3f0; transform: translateY(-2px); }
 
-  /* 3D Globe Canvas */
-  .hero-globe {
+  /* The New Colorful Background Graphic */
+  .hero-graphic {
     position: absolute;
-    right: -100px; /* Pulls the globe to the right side */
+    right: -50px;
     top: 50%;
     transform: translateY(-50%);
-    width: 700px;
-    height: 700px;
-    opacity: 0.9;
-    pointer-events: auto;
-    cursor: grab;
+    width: 600px;
+    height: 600px;
     z-index: 1;
+    pointer-events: none;
+    opacity: 0.7;
+    /* Creates the beautiful colorful orb */
+    background: radial-gradient(circle at 30% 30%, #ff9a9e 0%, #fecfef 30%, #a1c4fd 70%, #c2e9fb 100%);
+    border-radius: 50%;
+    filter: blur(40px);
   }
-  .hero-globe:active { cursor: grabbing; }
-  
+
+  /* Grid pattern behind the orb for a "news" feel */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: 
+      linear-gradient(#e8e5e0 1px, transparent 1px),
+      linear-gradient(90deg, #e8e5e0 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    mask-image: radial-gradient(circle at 70% 50%, black 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(circle at 70% 50%, black 20%, transparent 70%);
+  }
+
   @media (max-width: 1024px) {
     .hero { flex-direction: column; text-align: center; min-height: auto; padding: 80px 0; }
     .hero-content { text-align: center; max-width: 100%; }
-    .hero-globe { position: relative; right: auto; top: auto; transform: none; width: 350px; height: 350px; margin-top: 40px; }
-  }
-  @media (max-width: 600px) {
-    .hero-globe { display: none; } /* Hide on small phones */
+    .hero-graphic { display: none; }
+    .hero-grid { display: none; }
   }
 
   /* Post Grid */
@@ -85,6 +99,12 @@
     .card:hover { border-color: #555; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
     .meta, .views, .date-display { color: #888; }
     footer { border-top-color: #333; color: #888; }
+    .hero-grid {
+      background-image: 
+        linear-gradient(#333 1px, transparent 1px),
+        linear-gradient(90deg, #333 1px, transparent 1px);
+    }
+    .hero-graphic { opacity: 0.3; /* Fainter in dark mode */ }
   }
 </style>
 </head>
@@ -95,8 +115,9 @@
 </div></header>
 
 <div class="wrap hero">
-  <!-- The 3D Interactive Globe -->
-  <canvas id="cobe-canvas" class="hero-globe"></canvas>
+  <!-- New Background Graphics -->
+  <div class="hero-grid"></div>
+  <div class="hero-graphic"></div>
 
   <div class="hero-content">
     <div class="date-display" id="current-date"></div>
@@ -122,43 +143,8 @@
 
 <footer><div class="wrap"><span>© 2026 Wandering Mind</span><span>Free to read</span></div></footer>
 
-<!-- Script to load the 3D Globe with Colors -->
-<script type="module">
-  import createGlobe from 'https://cdn.skypack.dev/cobe';
-
-  const canvas = document.getElementById('cobe-canvas');
-  let phi = 0;
-
-  createGlobe(canvas, {
-    devicePixelRatio: 2,
-    width: 700 * 2,
-    height: 700 * 2,
-    phi: 0,
-    theta: 0,
-    dark: 0, // 0 means light mode for the globe
-    diffuse: 1.2,
-    mapSamples: 16000,
-    mapBrightness: 6,
-    baseColor: [0.1, 0.3, 0.8], // Deep Ocean Blue
-    markerColor: [1, 0.6, 0.1], // Orange markers
-    glowColor: [0.8, 0.9, 1], // Soft white/blue glow
-    markers: [
-      { location: [19.076, 72.8777], size: 0.1 }, // Mumbai
-      { location: [40.7128, -74.006], size: 0.1 }, // New York
-      { location: [51.5074, -0.1278], size: 0.1 }, // London
-      { location: [35.6762, 139.6503], size: 0.1 }, // Tokyo
-      { location: [-33.8688, 151.2093], size: 0.1 } // Sydney
-    ],
-    onRender: (state) => {
-      state.phi = phi;
-      phi += 0.003;
-    },
-  });
-</script>
-
 <!-- Script to load posts, views, and set the date -->
 <script>
-  // Set current date in the hero
   const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
 
