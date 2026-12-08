@@ -29,20 +29,23 @@
   <p style="color:#999;">Loading post...</p>
 </div>
 
+<!-- Comments section is loaded at the very bottom -->
+<div class="wrap" id="comments-section" style="display:none; margin-top:60px; border-top:1px solid #e8e5e0; padding-top:30px;">
+  <h2 style="font-family:'Source Serif 4',serif; font-size:24px; margin-bottom:20px;">Comments</h2>
+  <div class="giscus"></div>
+</div>
+
 <footer><div class="wrap">© 2026 Wandering Mind · Free to read</div></footer>
 
 <script>
-  // This smart function figures out if you are on GitHub or Cloudflare
+  // 1. Figure out the base path for the back button
   function getBasePath() {
-    if (window.location.hostname.includes('github.io')) {
-      return '/myblog/'; // If on GitHub, go to the myblog folder
-    }
-    return '/'; // If on Cloudflare, go to the root
+    if (window.location.hostname.includes('github.io')) return '/myblog/';
+    return '/';
   }
-
-  // Set the home links dynamically
   document.getElementById('logo-link').href = getBasePath();
-  
+
+  // 2. Load the actual blog post
   async function loadPost() {
     const container = document.getElementById('post-container');
     const urlParams = new URLSearchParams(window.location.search);
@@ -54,12 +57,13 @@
     }
 
     try {
-      // Fetch the markdown file from GitHub (works on both domains)
+      // Fetch the markdown file from GitHub
       const res = await fetch(`https://raw.githubusercontent.com/muhammadabrar-dev/myblog/main/posts/${postFile}`);
-     // Count the view!
-      fetch(`https://api.countapi.xyz/hit/muhammadabrar-dev/myblog/${postFile}`).catch(()=>{});
       if (!res.ok) throw new Error('Post not found');
       const text = await res.text();
+
+      // Increment the view count in the background
+      fetch(`https://api.countapi.xyz/hit/muhammadabrar-dev/myblog/${postFile}`).catch(()=>{});
 
       // Split frontmatter and body
       const parts = text.split('---');
@@ -83,7 +87,7 @@
         .replace(/\*(.*)\*/gim, '<em>$1</em>')
         .replace(/\n\n/g, '</p><p>'); 
 
-      // Render the post and insert the dynamic back link
+      // Render the post
       container.innerHTML = `
         <a href="${getBasePath()}" class="back">← Back to home</a>
         <div class="meta"><time>${date}</time></div>
@@ -91,26 +95,32 @@
         <div class="content"><p>${htmlBody}</p></div>
       `;
       document.title = `${title} — Wandering Mind`;
+
+      // 3. NOW that the post is visible, show the comments and load Giscus
+      document.getElementById('comments-section').style.display = 'block';
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo', 'muhammadabrar-dev/myblog');
+      // PASTE YOUR REPO ID AND CATEGORY ID HERE:
+      script.setAttribute('data-repo-id', 'YOUR_REPO_ID_HERE'); 
+      script.setAttribute('data-category', 'Announcements');
+      script.setAttribute('data-category-id', 'YOUR_CATEGORY_ID_HERE');
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'bottom');
+      script.setAttribute('data-theme', 'preferred_color_scheme');
+      script.setAttribute('data-lang', 'en');
+      script.setAttribute('crossorigin', 'anonymous');
+      script.async = true;
+      document.body.appendChild(script);
+
     } catch (e) {
       container.innerHTML = '<p>Could not load the post. It may have been deleted or GitHub is still building. Refresh in 1 minute.</p>';
     }
   }
   loadPost();
- <script src="https://giscus.app/client.js"
-        data-repo="muhammadabrar-dev/myblog"
-        data-repo-id="R_kgDOWHkH4w"
-        data-category="Announcements"
-        data-category-id="DIC_kwDOWHkH484DM5w9"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="preferred_color_scheme"
-        data-lang="en"
-        crossorigin="anonymous"
-        async>
-</script>
 </script>
 </body>
 </html>
