@@ -3,203 +3,506 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wandering Mind</title>
-<meta name="description" content="A quiet corner of the internet where two friends write about technology, life, and everything in between.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<title>Wandering Mind — Research, Essays & Notes</title>
+<meta name="description" content="A quiet corner of the internet where two friends write about research, technology, life, and everything in between.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Inter',sans-serif; background:#fbfaf8; color:#0a0a0a; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x: hidden; }
-  .wrap { max-width:1000px; margin:0 auto; padding:0 32px; }
-  
-  /* Header */
-  header { border-bottom:1px solid #e8e5e0; position:sticky; top:0; background:rgba(251,250,248,.85); backdrop-filter:blur(12px); z-index:10; }
-  .head { display:flex; justify-content:space-between; align-items:center; height:68px; }
-  .logo { font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; letter-spacing:-0.01em; text-decoration:none; color:#0a0a0a; }
-  nav a { margin-left:28px; font-size:14px; color:#666; text-decoration:none; font-weight:500; transition: color 0.2s; }
-  nav a:hover { color:#0a0a0a; }
-
-  /* Hero Section */
-  .hero { padding:120px 0 100px; position:relative; overflow:hidden; min-height: 600px; display: flex; align-items: center; }
-  .hero-content { position: relative; z-index: 2; max-width: 600px; text-align: left; }
-  .date-display { font-size:13px; color:#999; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; }
-  .pill { display:inline-block; padding:6px 14px; border:1px solid #e8e5e0; background:#fff; border-radius:99px; font-size:13px; color:#666; margin-bottom:24px; }
-  .pill b { color:#0a0a0a; }
-  h1 { font-family:'Source Serif 4',serif; font-size:clamp(42px,6vw,72px); font-weight:600; line-height:1.05; letter-spacing:-0.025em; margin-bottom:24px; }
-  h1 em { font-style:italic; color:#666; }
-  .lede { font-size:19px; color:#666; margin-bottom:36px; }
-  .btn { display:inline-block; padding:12px 24px; border-radius:10px; font-size:15px; font-weight:600; text-decoration:none; transition: all 0.2s; }
-  .btn-dark { background:#0a0a0a; color:#fff; }
-  .btn-dark:hover { background:#333; transform: translateY(-2px); }
-  .btn-ghost { border:1px solid #e8e5e0; background:#fff; color:#0a0a0a; margin-left:10px; }
-  .btn-ghost:hover { background:#f5f3f0; transform: translateY(-2px); }
-
-  /* The New Colorful Background Graphic */
-  .hero-graphic {
-    position: absolute;
-    right: -50px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 600px;
-    height: 600px;
-    z-index: 1;
-    pointer-events: none;
-    opacity: 0.7;
-    /* Creates the beautiful colorful orb */
-    background: radial-gradient(circle at 30% 30%, #ff9a9e 0%, #fecfef 30%, #a1c4fd 70%, #c2e9fb 100%);
-    border-radius: 50%;
-    filter: blur(40px);
+  :root {
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --surface-subtle: #f4f2ee;
+    --ink: #0a0a0a;
+    --ink-muted: #5c5a55;
+    --ink-faint: #8e8b84;
+    --border: #e6e2da;
+    --border-hover: #c9c3b8;
+    --accent-warm: #d97757;
+    --accent-cool: #4f7cac;
+    --shadow-sm: 0 2px 8px rgba(10, 10, 10, 0.03);
+    --shadow-lg: 0 20px 40px -15px rgba(10, 10, 10, 0.08);
   }
 
-  /* Grid pattern behind the orb for a "news" feel */
-  .hero-grid {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #191918;
+      --surface-subtle: #222220;
+      --ink: #f2f0ec;
+      --ink-muted: #a3a098;
+      --ink-faint: #6e6c66;
+      --border: #2a2927;
+      --border-hover: #45433f;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Subtle Editorial Paper Grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 100;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 72px;
+  }
+  .logo {
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-warm);
+    display: inline-block;
+  }
+  nav { display: flex; align-items: center; gap: 32px; }
+  nav a {
+    font-size: 14px;
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--ink); }
+
+  /* Cover / Hero Section */
+  .hero-wrapper {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  /* Architectural Blueprint Grid + Soft Aura */
+  .hero-bg {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image: 
-      linear-gradient(#e8e5e0 1px, transparent 1px),
-      linear-gradient(90deg, #e8e5e0 1px, transparent 1px);
-    background-size: 40px 40px;
-    opacity: 0.3;
-    mask-image: radial-gradient(circle at 70% 50%, black 20%, transparent 70%);
-    -webkit-mask-image: radial-gradient(circle at 70% 50%, black 20%, transparent 70%);
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 82% 28%, rgba(217, 119, 87, 0.14), transparent 42%),
+      radial-gradient(circle at 68% 75%, rgba(79, 124, 172, 0.14), transparent 45%),
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
   }
 
-  @media (max-width: 1024px) {
-    .hero { flex-direction: column; text-align: center; min-height: auto; padding: 80px 0; }
-    .hero-content { text-align: center; max-width: 100%; }
-    .hero-graphic { display: none; }
-    .hero-grid { display: none; }
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 96px 0 104px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 64px;
+    align-items: center;
   }
 
-  /* Post Grid */
-  .sec-title { font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#999; margin:0 0 24px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; padding-bottom:80px; }
-  .card { padding:32px; border:1px solid #e8e5e0; background:#fff; border-radius:16px; transition:all .2s; text-decoration: none; color: inherit; display: block; }
-  .card:hover { border-color:#d4cfc8; transform:translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
-  .card h3 { font-family:'Source Serif 4',serif; font-size:24px; font-weight:600; letter-spacing:-0.01em; margin:8px 0 12px; line-height:1.3; }
-  .card p { font-size:15px; color:#666; margin-bottom:20px; line-height: 1.6; }
-  .meta { font-size:13px; color:#999; margin-bottom:12px; display:flex; gap:10px; align-items:center; }
-  
-  footer { border-top:1px solid #e8e5e0; padding:40px 0; font-size:14px; color:#999; }
-  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    box-shadow: var(--shadow-sm);
+  }
+  .pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+  .date-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.02em;
+  }
 
-  /* Dark Mode */
-  @media (prefers-color-scheme: dark) {
-    body { background: #121212; color: #e0e0e0; }
-    header { background: rgba(18, 18, 18, 0.85); border-bottom: 1px solid #333; }
-    .logo, h1, h2, h3 { color: #ffffff; }
-    nav a { color: #a0a0a0; }
-    nav a:hover { color: #ffffff; }
-    .pill { background: #1e1e1e; border-color: #333; color: #a0a0a0; }
-    .pill b { color: #ffffff; }
-    .lede, .card p { color: #a0a0a0; }
-    .btn-ghost { background: #1e1e1e; border-color: #333; color: #ffffff; }
-    .btn-ghost:hover { background: #2a2a2a; }
-    .card { background: #1e1e1e; border-color: #333; }
-    .card:hover { border-color: #555; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-    .meta, .views, .date-display { color: #888; }
-    footer { border-top-color: #333; color: #888; }
-    .hero-grid {
-      background-image: 
-        linear-gradient(#333 1px, transparent 1px),
-        linear-gradient(90deg, #333 1px, transparent 1px);
-    }
-    .hero-graphic { opacity: 0.3; /* Fainter in dark mode */ }
+  h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: clamp(44px, 5.2vw, 68px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .lede {
+    font-size: 18px;
+    color: var(--ink-muted);
+    max-width: 520px;
+    margin-bottom: 36px;
+    line-height: 1.65;
+  }
+
+  .cta-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -8px rgba(10, 10, 10, 0.3);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover {
+    border-color: var(--border-hover);
+    background: var(--surface-subtle);
+    transform: translateY(-2px);
+  }
+
+  /* Right Side: Editorial Dossier / Featured Index Card */
+  .dossier-stack {
+    position: relative;
+  }
+  .dossier-back {
+    position: absolute;
+    inset: 12px -12px -12px 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    z-index: 0;
+    transition: transform 0.3s ease;
+  }
+  .dossier-card {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dossier-stack:hover .dossier-card { transform: translateY(-4px); }
+  .dossier-stack:hover .dossier-back { transform: translate(4px, 4px); }
+
+  .dossier-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+  .dossier-tag {
+    color: var(--accent-warm);
+    font-weight: 500;
+  }
+  .dossier-title {
+    font-family: 'Source Serif 4', serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+  }
+  .dossier-excerpt {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .dossier-topics {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .topic-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+  .dossier-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .dossier-link {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dossier-link:hover { text-decoration: underline; }
+
+  /* Posts Section */
+  .section { padding: 80px 0; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 32px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .sec-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+  .post-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    padding: 30px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 16px;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+  .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card h3 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .card p {
+    font-size: 15px;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .read-more { font-weight: 600; color: var(--ink); }
+  .views { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-faint); }
+
+  /* About & Authors Split */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    padding: 72px 0;
+    border-top: 1px solid var(--border);
+  }
+  .about-grid h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 12px 0 16px;
+    letter-spacing: -0.02em;
+  }
+  .about-grid p {
+    font-size: 16px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+  }
+  .author-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .author-item {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author-name { font-weight: 600; font-size: 15px; }
+  .author-role { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-faint); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  footer .wrap {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 64px 0 72px; gap: 48px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .dossier-back { display: none; }
   }
 </style>
 </head>
 <body>
-<header><div class="wrap head">
-  <a href="./" class="logo">Wandering Mind</a>
-  <nav><a href="#posts">Posts</a><a href="#about">About</a><a href="#authors">Authors</a></nav>
-</div></header>
 
-<div class="wrap hero">
-  <!-- New Background Graphics -->
-  <div class="hero-grid"></div>
-  <div class="hero-graphic"></div>
-
-  <div class="hero-content">
-    <div class="date-display" id="current-date"></div>
-    <div class="pill">📖 <b>New</b> — A two-person blog</div>
-    <h1>Thoughts, stories &amp; <em>things we learn.</em></h1>
-    <p class="lede">A quiet corner of the internet where two friends write about technology, life, and everything in between.</p>
-    <a href="#posts" class="btn btn-dark">Read the latest</a>
-    <a href="#about" class="btn btn-ghost">About us →</a>
+<header>
+  <div class="wrap head">
+    <a href="./" class="logo"><span class="logo-dot"></span>Wandering Mind</a>
+    <nav>
+      <a href="#posts">Research & Posts</a>
+      <a href="#about">Manifesto</a>
+      <a href="#authors">Authors</a>
+    </nav>
   </div>
-</div>
+</header>
 
-<div class="wrap" id="posts">
-  <h2 class="sec-title">Latest posts</h2>
-  <div class="grid" id="post-grid">
-    <p style="color:#999;">Loading posts...</p>
-  </div>
-</div>
+<div class="hero-wrapper">
+  <div class="hero-bg"></div>
+  <div class="wrap hero">
+    <!-- Left Column: Editorial Cover Copy -->
+    <div class="hero-content">
+      <div class="eyebrow-row">
+        <span class="badge"><span class="pulse"></span> Open Research Notebook</span>
+        <span class="date-mono" id="current-date"></span>
+      </div>
+      <h1>Deep research, notes & <em>things we learn.</em></h1>
+      <p class="lede">A quiet corner of the internet where two friends document technical explorations, papers, and essays — free from algorithms and noise.</p>
+      <div class="cta-group">
+        <a href="#posts" class="btn btn-primary">Explore archive ↓</a>
+        <a href="#about" class="btn btn-secondary">Read manifesto</a>
+      </div>
+    </div>
 
-<div class="wrap" id="about" style="padding-bottom:60px;">
-  <h2 class="sec-title">About</h2>
-  <p style="font-size:17px;color:#666;max-width:640px;">We're two friends who like writing things down. This is our shared space — no algorithms, no ads, no noise. Just words, arranged with care.</p>
-</div>
-
-<footer><div class="wrap"><span>© 2026 Wandering Mind</span><span>Free to read</span></div></footer>
-
-<!-- Script to load posts, views, and set the date -->
-<script>
-  const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-  document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
-
-  async function loadPosts() {
-    const grid = document.getElementById('post-grid');
-    try {
-      const res = await fetch('https://api.github.com/repos/muhammadabrar-dev/myblog/contents/posts');
-      const files = await res.json();
-      grid.innerHTML = ''; 
-      const mdFiles = files.filter(f => f.name.endsWith('.md'));
-
-      const postPromises = mdFiles.map(async (file) => {
-        const postRes = await fetch(file.download_url);
-        const text = await postRes.text();
-        
-        const titleMatch = text.match(/title:\s*"(.*?)"/) || text.match(/title:\s*(.*)/);
-        const dateMatch = text.match(/date:\s*(.*)/);
-        const excerptMatch = text.match(/excerpt:\s*"(.*?)"/) || text.match(/excerpt:\s*(.*)/);
-        
-        const title = titleMatch ? titleMatch[1] : 'Untitled';
-        const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
-        const excerpt = excerptMatch ? excerptMatch[1] : '';
-
-        const card = document.createElement('a');
-        card.href = `post.html?post=${file.name}`;
-        card.className = 'card';
-        card.innerHTML = `
-          <div class="meta"><time>${date}</time></div>
-          <h3>${title}</h3>
-          <p>${excerpt}</p>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-            <span style="font-size:13px;color:#999;font-weight:600;">Read more →</span>
-            <span id="views-${file.name}" style="font-size:13px;color:#999;">👁 ... views</span>
-          </div>
-        `;
-        grid.appendChild(card);
-
-        fetch(`https://api.countapi.xyz/get/muhammadabrar-dev/myblog/${file.name}`)
-          .then(r => r.json())
-          .then(data => {
-            const viewSpan = document.getElementById(`views-${file.name}`);
-            if (viewSpan) viewSpan.textContent = `👁 ${data.value || 0} views`;
-          })
-          .catch(() => {
-            const viewSpan = document.getElementById(`views-${file.name}`);
-            if (viewSpan) viewSpan.textContent = `👁 0 views`;
-          });
-      });
-
-      await Promise.all(postPromises);
-    } catch (e) {
-      grid.innerHTML = '<p style="color:#999;">Could not load posts.</p>';
-    }
-  }
-  loadPosts();
-</script>
-</body>
-</html>
+    <!-- Right Column: Featured / Latest Dossier Preview -->
+    <div class="dossier-stack">
+      <div class="dossier-back"></div>
+      <div class="dossier-card" id="featured-dossier">
+        <div class="dossier-header">
+          <span class="dossier-tag">● FEATURED ENTRY</span>
+          <span id="featured-date">INDEX // 01</span>
+        </div>
+        <h2 class="dossier-title" id="featured-title">Loading latest research note...</h2>
+        <p class="dossier-excerpt" id="featured-excerpt">Fetching the most recent entry from the repository archive.</p>
+        <div class="dossier-topics">
+          <span
