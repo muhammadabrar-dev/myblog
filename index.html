@@ -4,27 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wandering Mind</title>
+<meta name="description" content="A quiet corner of the internet where two friends write about technology, life, and everything in between.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Inter',sans-serif; background:#fbfaf8; color:#0a0a0a; line-height:1.6; -webkit-font-smoothing:antialiased; }
   .wrap { max-width:1000px; margin:0 auto; padding:0 32px; }
+  
+  /* Header */
   header { border-bottom:1px solid #e8e5e0; position:sticky; top:0; background:rgba(251,250,248,.85); backdrop-filter:blur(12px); z-index:10; }
   .head { display:flex; justify-content:space-between; align-items:center; height:68px; }
-  .logo { font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; letter-spacing:-0.01em; }
+  .logo { font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; letter-spacing:-0.01em; text-decoration:none; color:#0a0a0a; }
   nav a { margin-left:28px; font-size:14px; color:#666; text-decoration:none; font-weight:500; }
   nav a:hover { color:#0a0a0a; }
-  .hero { padding:100px 0 72px; text-align:center; }
+
+  /* Hero Section */
+  .hero { padding:100px 0 72px; text-align:center; position:relative; overflow:hidden; }
   .pill { display:inline-block; padding:6px 14px; border:1px solid #e8e5e0; background:#fff; border-radius:99px; font-size:13px; color:#666; margin-bottom:24px; }
   .pill b { color:#0a0a0a; }
   h1 { font-family:'Source Serif 4',serif; font-size:clamp(42px,6vw,72px); font-weight:600; line-height:1.05; letter-spacing:-0.025em; margin-bottom:24px; max-width:780px; margin-left:auto; margin-right:auto; }
   h1 em { font-style:italic; color:#666; }
   .lede { font-size:19px; color:#666; max-width:540px; margin:0 auto 36px; }
+  .date-display { font-size:13px; color:#999; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; }
   .btn { display:inline-block; padding:12px 24px; border-radius:10px; font-size:15px; font-weight:600; text-decoration:none; }
   .btn-dark { background:#0a0a0a; color:#fff; }
   .btn-dark:hover { background:#333; }
   .btn-ghost { border:1px solid #e8e5e0; background:#fff; color:#0a0a0a; margin-left:10px; }
   .btn-ghost:hover { background:#f5f3f0; }
+
+  /* 3D Globe Canvas */
+  .hero-globe {
+    position: absolute;
+    right: -100px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 500px;
+    height: 500px;
+    opacity: 0.85;
+    pointer-events: auto;
+    cursor: grab;
+    z-index: -1;
+  }
+  .hero-globe:active { cursor: grabbing; }
+
+  /* Post Grid */
   .sec-title { font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#999; margin:0 0 24px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; padding-bottom:80px; }
   .card { padding:28px; border:1px solid #e8e5e0; background:#fff; border-radius:14px; transition:border-color .15s, transform .15s; text-decoration: none; color: inherit; display: block; }
@@ -32,9 +55,11 @@
   .card h3 { font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; letter-spacing:-0.01em; margin:8px 0 10px; line-height:1.3; }
   .card p { font-size:15px; color:#666; margin-bottom:16px; }
   .meta { font-size:13px; color:#999; margin-bottom:12px; display:flex; gap:10px; align-items:center; }
+  
   footer { border-top:1px solid #e8e5e0; padding:32px 0; font-size:14px; color:#999; }
   footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-   /* Dark Mode Variables */
+
+  /* Dark Mode */
   @media (prefers-color-scheme: dark) {
     body { background: #121212; color: #e0e0e0; }
     header { background: rgba(18, 18, 18, 0.85); border-bottom: 1px solid #333; }
@@ -43,25 +68,27 @@
     nav a:hover { color: #ffffff; }
     .pill { background: #1e1e1e; border-color: #333; color: #a0a0a0; }
     .pill b { color: #ffffff; }
-    .lede, .card p, .about p { color: #a0a0a0; }
+    .lede, .card p { color: #a0a0a0; }
     .btn-ghost { background: #1e1e1e; border-color: #333; color: #ffffff; }
     .btn-ghost:hover { background: #2a2a2a; }
-    .featured, .card, .author-card { background: #1e1e1e; border-color: #333; }
-    .featured:hover, .card:hover { border-color: #555; }
-    .meta, .views { color: #888; }
-    .author-card p { color: #a0a0a0; }
+    .card { background: #1e1e1e; border-color: #333; }
+    .card:hover { border-color: #555; }
+    .meta, .views, .date-display { color: #888; }
     footer { border-top-color: #333; color: #888; }
-    .avatar { background: #ffffff; color: #121212; }
   }
 </style>
 </head>
 <body>
 <header><div class="wrap head">
-  <div class="logo">Wandering Mind</div>
+  <a href="./" class="logo">Wandering Mind</a>
   <nav><a href="#posts">Posts</a><a href="#about">About</a><a href="#authors">Authors</a></nav>
 </div></header>
 
 <div class="wrap hero">
+  <!-- 3D Interactive Globe Canvas -->
+  <canvas id="cobe-canvas" class="hero-globe"></canvas>
+
+  <div class="date-display" id="current-date"></div>
   <div class="pill">📖 <b>New</b> — A two-person blog</div>
   <h1>Thoughts, stories &amp; <em>things we learn.</em></h1>
   <p class="lede">A quiet corner of the internet where two friends write about technology, life, and everything in between.</p>
@@ -76,29 +103,63 @@
   </div>
 </div>
 
-<footer><div class="wrap"><span>© 2026 Wandering Mind</span><span>Made with care</span></div></footer>
+<div class="wrap" id="about" style="padding-bottom:60px;">
+  <h2 class="sec-title">About</h2>
+  <p style="font-size:17px;color:#666;max-width:640px;">We're two friends who like writing things down. This is our shared space — no algorithms, no ads, no noise. Just words, arranged with care.</p>
+</div>
 
+<footer><div class="wrap"><span>© 2026 Wandering Mind</span><span>Free to read</span></div></footer>
+
+<!-- Script to load the 3D Globe -->
+<script type="module">
+  import createGlobe from 'https://cdn.skypack.dev/cobe';
+
+  const canvas = document.getElementById('cobe-canvas');
+  let phi = 0;
+
+  createGlobe(canvas, {
+    devicePixelRatio: 2,
+    width: 600 * 2,
+    height: 600 * 2,
+    phi: 0,
+    theta: 0,
+    dark: 1, 
+    diffuse: 1.2,
+    mapSamples: 16000,
+    mapBrightness: 6,
+    baseColor: [0.2, 0.4, 0.6], // Beautiful Ocean Blue
+    markerColor: [1, 0.6, 0.2], // Orange markers
+    glowColor: [0.8, 0.9, 1], // Soft white/blue glow
+    markers: [
+      { location: [19.076, 72.8777], size: 0.1 }, // Mumbai
+      { location: [40.7128, -74.006], size: 0.1 }, // New York
+      { location: [51.5074, -0.1278], size: 0.1 }, // London
+    ],
+    onRender: (state) => {
+      state.phi = phi;
+      phi += 0.003;
+    },
+  });
+</script>
+
+<!-- Script to load posts, views, and set the date -->
 <script>
+  // Set current date in the hero
+  const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
   async function loadPosts() {
     const grid = document.getElementById('post-grid');
-    
     try {
-      // 1. Fetch the list of files from GitHub
       const res = await fetch('https://api.github.com/repos/muhammadabrar-dev/myblog/contents/posts');
       const files = await res.json();
-      
-      grid.innerHTML = ''; // Clear the loading text
-
-      // Filter only markdown files
+      grid.innerHTML = ''; 
       const mdFiles = files.filter(f => f.name.endsWith('.md'));
 
-      // 2. Load all posts and view counts at the same time (Super Fast!)
       const postPromises = mdFiles.map(async (file) => {
-        // Fetch the post content
         const postRes = await fetch(file.download_url);
         const text = await postRes.text();
         
-        // Extract data
         const titleMatch = text.match(/title:\s*"(.*?)"/) || text.match(/title:\s*(.*)/);
         const dateMatch = text.match(/date:\s*(.*)/);
         const excerptMatch = text.match(/excerpt:\s*"(.*?)"/) || text.match(/excerpt:\s*(.*)/);
@@ -107,7 +168,6 @@
         const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
         const excerpt = excerptMatch ? excerptMatch[1] : '';
 
-        // Create the card immediately
         const card = document.createElement('a');
         card.href = `post.html?post=${file.name}`;
         card.className = 'card';
@@ -122,7 +182,6 @@
         `;
         grid.appendChild(card);
 
-        // Fetch view count in the background (doesn't block the cards from showing)
         fetch(`https://api.countapi.xyz/get/muhammadabrar-dev/myblog/${file.name}`)
           .then(r => r.json())
           .then(data => {
@@ -136,10 +195,8 @@
       });
 
       await Promise.all(postPromises);
-
     } catch (e) {
-      console.error(e);
-      grid.innerHTML = '<p style="color:#999;">Could not load posts. Make sure your repository is public.</p>';
+      grid.innerHTML = '<p style="color:#999;">Could not load posts.</p>';
     }
   }
   loadPosts();
