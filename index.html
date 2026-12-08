@@ -1,508 +1,87 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wandering Mind — Research, Essays & Notes</title>
-<meta name="description" content="A quiet corner of the internet where two friends write about research, technology, life, and everything in between.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #fbfaf8;
-    --surface: #ffffff;
-    --surface-subtle: #f4f2ee;
-    --ink: #0a0a0a;
-    --ink-muted: #5c5a55;
-    --ink-faint: #8e8b84;
-    --border: #e6e2da;
-    --border-hover: #c9c3b8;
-    --accent-warm: #d97757;
-    --accent-cool: #4f7cac;
-    --shadow-sm: 0 2px 8px rgba(10, 10, 10, 0.03);
-    --shadow-lg: 0 20px 40px -15px rgba(10, 10, 10, 0.08);
-  }
+  async function loadPosts() {
+    const grid = document.getElementById('post-grid');
+    const countEl = document.getElementById('post-count');
+    try {
+      // 1. Fetch the list of files
+      const res = await fetch('https://api.github.com/repos/muhammadabrar-dev/myblog/contents/posts');
+      const files = await res.json();
+      const mdFiles = Array.isArray(files) ? files.filter(f => f.name.endsWith('.md')) : [];
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111110;
-      --surface: #191918;
-      --surface-subtle: #222220;
-      --ink: #f2f0ec;
-      --ink-muted: #a3a098;
-      --ink-faint: #6e6c66;
-      --border: #2a2927;
-      --border-hover: #45433f;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
-      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+      countEl.textContent = `${mdFiles.length} ${mdFiles.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
+      grid.innerHTML = '';
+
+      if (mdFiles.length === 0) {
+        grid.innerHTML = '<p style="color:var(--ink-faint);">No posts published yet.</p>';
+        return;
+      }
+
+      // 2. Fetch all posts in parallel (Fast!)
+      const posts = await Promise.all(mdFiles.map(async (file) => {
+        const postRes = await fetch(file.download_url);
+        const text = await postRes.text();
+
+        const titleMatch = text.match(/title:\s*"(.*?)"/) || text.match(/title:\s*(.*)/);
+        const dateMatch = text.match(/date:\s*(.*)/);
+        const excerptMatch = text.match(/excerpt:\s*"(.*?)"/) || text.match(/excerpt:\s*(.*)/);
+
+        return {
+          name: file.name,
+          title: titleMatch ? titleMatch[1].trim() : file.name.replace('.md', ''),
+          rawDate: dateMatch ? new Date(dateMatch[1].trim()) : new Date(0),
+          dateStr: dateMatch ? new Date(dateMatch[1].trim()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Undated',
+          excerpt: excerptMatch ? excerptMatch[1].trim() : 'Click to read the full research note and findings.'
+        };
+      }));
+
+      // 3. Sort and render immediately (No waiting for view counts!)
+      posts.sort((a, b) => b.rawDate - a.rawDate);
+
+      const latest = posts[0];
+      document.getElementById('featured-title').textContent = latest.title;
+      document.getElementById('featured-excerpt').textContent = latest.excerpt;
+      document.getElementById('featured-date').textContent = latest.dateStr.toUpperCase();
+      document.getElementById('featured-link').href = `post.html?post=${latest.name}`;
+
+      posts.forEach((post, index) => {
+        const card = document.createElement('a');
+        card.href = `post.html?post=${post.name}`;
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="meta">
+              <time>${post.dateStr}</time>
+              <span>#${String(posts.length - index).padStart(2, '0')}</span>
+            </div>
+            <h3>${post.title}</h3>
+            <p>${post.excerpt}</p>
+          </div>
+          <div class="card-bottom">
+            <span class="read-more">Read paper →</span>
+            <span id="views-${post.name}" class="views">👁 ...</span>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        // 4. Fetch view counts in the background (Doesn't block the page)
+        fetch(`https://api.countapi.xyz/get/muhammadabrar-dev/myblog/${post.name}`)
+          .then(r => r.json())
+          .then(data => {
+            const val = data.value || 0;
+            const viewSpan = document.getElementById(`views-${post.name}`);
+            if (viewSpan) viewSpan.textContent = `👁 ${val}`;
+            if (index === 0) {
+              document.getElementById('featured-views').textContent = `👁 ${val} views`;
+            }
+          })
+          .catch(() => {
+            const viewSpan = document.getElementById(`views-${post.name}`);
+            if (viewSpan) viewSpan.textContent = `👁 0`;
+          });
+      });
+
+    } catch (e) {
+      countEl.textContent = 'OFFLINE';
+      grid.innerHTML = '<p style="color:var(--ink-faint);">Could not load posts. GitHub might be rate-limiting you. Wait 15 minutes.</p>';
     }
   }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-
-  /* Subtle Editorial Paper Grain */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  }
-
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
-
-  /* Header */
-  header {
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    z-index: 100;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 72px;
-  }
-  .logo {
-    font-family: 'Source Serif 4', serif;
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .logo-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent-warm);
-    display: inline-block;
-  }
-  nav { display: flex; align-items: center; gap: 32px; }
-  nav a {
-    font-size: 14px;
-    color: var(--ink-muted);
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.2s;
-  }
-  nav a:hover { color: var(--ink); }
-
-  /* Cover / Hero Section */
-  .hero-wrapper {
-    position: relative;
-    border-bottom: 1px solid var(--border);
-    overflow: hidden;
-  }
-
-  /* Architectural Blueprint Grid + Soft Aura */
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      radial-gradient(circle at 82% 28%, rgba(217, 119, 87, 0.14), transparent 42%),
-      radial-gradient(circle at 68% 75%, rgba(79, 124, 172, 0.14), transparent 45%),
-      linear-gradient(var(--border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  }
-
-  .hero {
-    position: relative;
-    z-index: 1;
-    padding: 96px 0 104px;
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 64px;
-    align-items: center;
-  }
-
-  .eyebrow-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 12px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ink-muted);
-    box-shadow: var(--shadow-sm);
-  }
-  .pulse {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-  }
-  .date-mono {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--ink-faint);
-    letter-spacing: 0.02em;
-  }
-
-  h1 {
-    font-family: 'Source Serif 4', serif;
-    font-size: clamp(44px, 5.2vw, 68px);
-    font-weight: 600;
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    margin-bottom: 24px;
-    color: var(--ink);
-  }
-  h1 em {
-    font-style: italic;
-    font-weight: 400;
-    color: var(--ink-muted);
-  }
-
-  .lede {
-    font-size: 18px;
-    color: var(--ink-muted);
-    max-width: 520px;
-    margin-bottom: 36px;
-    line-height: 1.65;
-  }
-
-  .cta-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 13px 24px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
-  }
-  .btn-primary {
-    background: var(--ink);
-    color: var(--bg);
-    border: 1px solid var(--ink);
-  }
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px -8px rgba(10, 10, 10, 0.3);
-  }
-  .btn-secondary {
-    background: var(--surface);
-    color: var(--ink);
-    border: 1px solid var(--border);
-  }
-  .btn-secondary:hover {
-    border-color: var(--border-hover);
-    background: var(--surface-subtle);
-    transform: translateY(-2px);
-  }
-
-  /* Right Side: Editorial Dossier / Featured Index Card */
-  .dossier-stack {
-    position: relative;
-  }
-  .dossier-back {
-    position: absolute;
-    inset: 12px -12px -12px 12px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    z-index: 0;
-    transition: transform 0.3s ease;
-  }
-  .dossier-card {
-    position: relative;
-    z-index: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 32px;
-    box-shadow: var(--shadow-lg);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .dossier-stack:hover .dossier-card { transform: translateY(-4px); }
-  .dossier-stack:hover .dossier-back { transform: translate(4px, 4px); }
-
-  .dossier-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 18px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-faint);
-  }
-  .dossier-tag {
-    color: var(--accent-warm);
-    font-weight: 500;
-  }
-  .dossier-title {
-    font-family: 'Source Serif 4', serif;
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    margin-bottom: 12px;
-  }
-  .dossier-excerpt {
-    font-size: 14px;
-    color: var(--ink-muted);
-    line-height: 1.6;
-    margin-bottom: 24px;
-  }
-  .dossier-topics {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
-  }
-  .topic-chip {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: var(--surface-subtle);
-    color: var(--ink-muted);
-    border: 1px solid var(--border);
-  }
-  .dossier-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 16px;
-    border-top: 1px dashed var(--border);
-    font-size: 13px;
-  }
-  .dossier-link {
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .dossier-link:hover { text-decoration: underline; }
-
-  /* Posts Section */
-  .section { padding: 80px 0; }
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 32px;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .sec-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--ink-faint);
-  }
-  .post-count {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--ink-faint);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 24px;
-  }
-  .card {
-    padding: 30px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 16px;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .card:hover {
-    border-color: var(--border-hover);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-  }
-  .meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--ink-faint);
-    margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .card h3 {
-    font-family: 'Source Serif 4', serif;
-    font-size: 23px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    margin-bottom: 12px;
-    line-height: 1.3;
-  }
-  .card p {
-    font-size: 15px;
-    color: var(--ink-muted);
-    margin-bottom: 24px;
-    line-height: 1.6;
-  }
-  .card-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    font-size: 13px;
-  }
-  .read-more { font-weight: 600; color: var(--ink); }
-  .views { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-faint); }
-
-  /* About & Authors Split */
-  .about-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-    padding: 72px 0;
-    border-top: 1px solid var(--border);
-  }
-  .about-grid h2 {
-    font-family: 'Source Serif 4', serif;
-    font-size: 28px;
-    font-weight: 600;
-    margin: 12px 0 16px;
-    letter-spacing: -0.02em;
-  }
-  .about-grid p {
-    font-size: 16px;
-    color: var(--ink-muted);
-    line-height: 1.7;
-  }
-  .author-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: 16px;
-  }
-  .author-item {
-    padding: 16px 20px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .author-name { font-weight: 600; font-size: 15px; }
-  .author-role { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-faint); }
-
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 40px 0;
-    font-size: 13px;
-    color: var(--ink-faint);
-  }
-  footer .wrap {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; padding: 64px 0 72px; gap: 48px; }
-    .about-grid { grid-template-columns: 1fr; gap: 40px; }
-    .dossier-back { display: none; }
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <div class="wrap head">
-    <a href="./" class="logo"><span class="logo-dot"></span>Wandering Mind</a>
-    <nav>
-      <a href="#posts">Research & Posts</a>
-      <a href="#about">Manifesto</a>
-      <a href="#authors">Authors</a>
-    </nav>
-  </div>
-</header>
-
-<div class="hero-wrapper">
-  <div class="hero-bg"></div>
-  <div class="wrap hero">
-    <!-- Left Column: Editorial Cover Copy -->
-    <div class="hero-content">
-      <div class="eyebrow-row">
-        <span class="badge"><span class="pulse"></span> Open Research Notebook</span>
-        <span class="date-mono" id="current-date"></span>
-      </div>
-      <h1>Deep research, notes & <em>things we learn.</em></h1>
-      <p class="lede">A quiet corner of the internet where two friends document technical explorations, papers, and essays — free from algorithms and noise.</p>
-      <div class="cta-group">
-        <a href="#posts" class="btn btn-primary">Explore archive ↓</a>
-        <a href="#about" class="btn btn-secondary">Read manifesto</a>
-      </div>
-    </div>
-
-    <!-- Right Column: Featured / Latest Dossier Preview -->
-    <div class="dossier-stack">
-      <div class="dossier-back"></div>
-      <div class="dossier-card" id="featured-dossier">
-        <div class="dossier-header">
-          <span class="dossier-tag">● FEATURED ENTRY</span>
-          <span id="featured-date">INDEX // 01</span>
-        </div>
-        <h2 class="dossier-title" id="featured-title">Loading latest research note...</h2>
-        <p class="dossier-excerpt" id="featured-excerpt">Fetching the most recent entry from the repository archive.</p>
-        <div class="dossier-topics">
-          <span
+  loadPosts();
