@@ -22,11 +22,11 @@
   .hero { padding:100px 0 72px; text-align:center; position:relative; overflow:hidden; }
   .pill { display:inline-block; padding:6px 14px; border:1px solid #e8e5e0; background:#fff; border-radius:99px; font-size:13px; color:#666; margin-bottom:24px; }
   .pill b { color:#0a0a0a; }
-  h1 { font-family:'Source Serif 4',serif; font-size:clamp(42px,6vw,72px); font-weight:600; line-height:1.05; letter-spacing:-0.025em; margin-bottom:24px; max-width:780px; margin-left:auto; margin-right:auto; }
+  h1 { font-family:'Source Serif 4',serif; font-size:clamp(42px,6vw,72px); font-weight:600; line-height:1.05; letter-spacing:-0.025em; margin-bottom:24px; max-width:780px; margin-left:auto; margin-right:auto; position:relative; z-index:1; }
   h1 em { font-style:italic; color:#666; }
-  .lede { font-size:19px; color:#666; max-width:540px; margin:0 auto 36px; }
-  .date-display { font-size:13px; color:#999; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; }
-  .btn { display:inline-block; padding:12px 24px; border-radius:10px; font-size:15px; font-weight:600; text-decoration:none; }
+  .lede { font-size:19px; color:#666; max-width:540px; margin:0 auto 36px; position:relative; z-index:1; }
+  .date-display { font-size:13px; color:#999; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; position:relative; z-index:1; }
+  .btn { display:inline-block; padding:12px 24px; border-radius:10px; font-size:15px; font-weight:600; text-decoration:none; position:relative; z-index:1; }
   .btn-dark { background:#0a0a0a; color:#fff; }
   .btn-dark:hover { background:#333; }
   .btn-ghost { border:1px solid #e8e5e0; background:#fff; color:#0a0a0a; margin-left:10px; }
@@ -35,17 +35,22 @@
   /* 3D Globe Canvas */
   .hero-globe {
     position: absolute;
-    right: -100px;
+    right: -40px;
     top: 50%;
     transform: translateY(-50%);
-    width: 500px;
-    height: 500px;
-    opacity: 0.85;
+    width: 450px;
+    height: 450px;
+    opacity: 0.5;
     pointer-events: auto;
     cursor: grab;
-    z-index: -1;
+    z-index: 0;
   }
   .hero-globe:active { cursor: grabbing; }
+  
+  /* Hide globe on mobile so it doesn't block text */
+  @media (max-width: 800px) {
+    .hero-globe { display: none; }
+  }
 
   /* Post Grid */
   .sec-title { font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#999; margin:0 0 24px; }
@@ -123,13 +128,13 @@
     height: 600 * 2,
     phi: 0,
     theta: 0,
-    dark: 1, 
+    dark: 0, // Lighter mode for the globe
     diffuse: 1.2,
     mapSamples: 16000,
     mapBrightness: 6,
-    baseColor: [0.2, 0.4, 0.6], // Beautiful Ocean Blue
-    markerColor: [1, 0.6, 0.2], // Orange markers
-    glowColor: [0.8, 0.9, 1], // Soft white/blue glow
+    baseColor: [0.8, 0.8, 0.8], // Light grey ocean
+    markerColor: [0.1, 0.5, 1], // Blue markers
+    glowColor: [1, 1, 1], // White glow
     markers: [
       { location: [19.076, 72.8777], size: 0.1 }, // Mumbai
       { location: [40.7128, -74.006], size: 0.1 }, // New York
